@@ -11,7 +11,6 @@ use crate::{
     pretty::{Pretty, indent},
     query::pipeline::stage::write_pattern::WriteCondition,
     statement::thing::Relation,
-    util::write_joined,
     variable::Variable,
 };
 

@@ -10,7 +10,7 @@ use super::definable::type_::CapabilityBase;
 use crate::{
     common::{Span, Spanned, identifier::Identifier, token},
     pretty::Pretty,
-    schema::definable::{rbac::RBACTypeAccess, type_::capability::Relates},
+    schema::definable::{rbac::RBACAccess, type_::capability::Relates},
     type_::Label,
     value::StringLiteral,
 };
@@ -26,35 +26,8 @@ pub enum Undefinable {
     Function(Function), // undefine fun reachable;
     Struct(Struct),     // undefine struct coords;
 
-    RBACRole(Label),            // undefine rbac typedb-bots;
+    RBACRole(Identifier),       // undefine rbac typedb-bots;
     RBACAccess(RBACAccessFrom), // undefine writes { release-artifacts } from typedb-bots;
-}
-
-#[derive(Debug, Clone, Eq, PartialEq)]
-pub struct RBACAccessFrom {
-    pub span: Option<Span>,
-    pub access: RBACTypeAccess,
-    pub from: Label,
-}
-
-impl RBACAccessFrom {
-    pub fn new(span: Option<Span>, access: RBACTypeAccess, from: Label) -> Self {
-        Self { span, access, from }
-    }
-}
-
-impl Spanned for RBACAccessFrom {
-    fn span(&self) -> Option<Span> {
-        self.span
-    }
-}
-
-impl Pretty for RBACAccessFrom {}
-
-impl fmt::Display for RBACAccessFrom {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} {} {}", self.access, token::Keyword::From, self.from)
-    }
 }
 
 impl Pretty for Undefinable {}
@@ -69,7 +42,7 @@ impl fmt::Display for Undefinable {
             Self::Specialise(inner) => fmt::Display::fmt(inner, f),
             Self::Function(inner) => fmt::Display::fmt(inner, f),
             Self::Struct(inner) => fmt::Display::fmt(inner, f),
-            Self::RBACRole(label) => write!(f, "{} {}", token::Keyword::Rbac, label),
+            Self::RBACRole(identifier) => write!(f, "{} {}", token::Keyword::Rbac, identifier),
             Self::RBACAccess(inner) => fmt::Display::fmt(inner, f),
         }
     }
@@ -286,5 +259,32 @@ impl Pretty for Struct {}
 impl fmt::Display for Struct {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{} {}", token::Keyword::Struct, self.ident)
+    }
+}
+
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub struct RBACAccessFrom {
+    pub span: Option<Span>,
+    pub access: RBACAccess,
+    pub from: Identifier,
+}
+
+impl RBACAccessFrom {
+    pub fn new(span: Option<Span>, access: RBACAccess, from: Identifier) -> Self {
+        Self { span, access, from }
+    }
+}
+
+impl Spanned for RBACAccessFrom {
+    fn span(&self) -> Option<Span> {
+        self.span
+    }
+}
+
+impl Pretty for RBACAccessFrom {}
+
+impl fmt::Display for RBACAccessFrom {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} {} {}", self.access, token::Keyword::From, self.from)
     }
 }

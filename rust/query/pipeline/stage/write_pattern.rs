@@ -11,7 +11,6 @@ use crate::{
     pattern::Optional,
     pretty::{Pretty, indent},
     statement::{IsSet, Statement, comparison::ComparisonStatement, thing::isa::Isa},
-    util::write_joined,
     variable::Variable,
 };
 

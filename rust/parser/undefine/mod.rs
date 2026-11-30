@@ -145,9 +145,9 @@ fn visit_undefine_rbac(node: Node<'_>) -> Undefinable {
     debug_assert_eq!(node.as_rule(), Rule::undefine_rbac);
     let mut children = node.into_children();
     children.skip_expected(Rule::RBAC);
-    let label = visit_label(children.consume_expected(Rule::label));
+    let identifier = visit_identifier(children.consume_expected(Rule::identifier));
     debug_assert_eq!(children.try_consume_any(), None);
-    Undefinable::RBACRole(label)
+    Undefinable::RBACRole(identifier)
 }
 
 fn visit_undefine_rbac_from(node: Node<'_>) -> Undefinable {
@@ -156,7 +156,7 @@ fn visit_undefine_rbac_from(node: Node<'_>) -> Undefinable {
     let mut children = node.into_children();
     let access = visit_rbac_access(children.consume_expected(Rule::rbac_access));
     children.skip_expected(Rule::FROM);
-    let from = visit_label(children.consume_expected(Rule::label));
+    let from = visit_identifier(children.consume_expected(Rule::identifier));
     debug_assert_eq!(children.try_consume_any(), None);
     Undefinable::RBACAccess(RBACAccessFrom::new(span, access, from))
 }

@@ -6,8 +6,12 @@
 
 use crate::{
     common::{Spanned, error::TypeQLError},
-    parser::{IntoChildNodes, Node, Rule, RuleMatcher, type_::visit_label},
-    schema::definable::rbac::{RBAC, RBACTypeAccess},
+    parser::{
+        IntoChildNodes, Node, Rule, RuleMatcher,
+        type_::{visit_label, visit_label_scoped},
+        visit_identifier,
+    },
+    schema::definable::rbac::{RBAC, RBACAccess, RBACAccessTarget},
 };
 
 pub(in crate::parser) fn visit_definition_rbac(node: Node<'_>) -> RBAC {
@@ -15,19 +19,28 @@ pub(in crate::parser) fn visit_definition_rbac(node: Node<'_>) -> RBAC {
     let span = node.span();
     let mut children = node.into_children();
     let kind = children.try_consume_expected(Rule::RBAC).map(|_| ());
-    let label = visit_label(children.consume_expected(Rule::label));
+    let identifier = visit_identifier(children.consume_expected(Rule::identifier));
     let type_access = children.map(visit_rbac_access).collect();
-    RBAC::new(span, kind, label, type_access)
+    RBAC::new(span, kind, identifier, type_access)
 }
 
-pub(in crate::parser) fn visit_rbac_access(node: Node<'_>) -> RBACTypeAccess {
+pub(in crate::parser) fn visit_rbac_access(node: Node<'_>) -> RBACAccess {
     debug_assert_eq!(node.as_rule(), Rule::rbac_access);
     let mut children = node.into_children();
     let keyword = children.consume_any();
-    let labels = children.map(visit_label).collect();
+    let targets = children.map(visit_rbac_access_target).collect();
     match keyword.as_rule() {
-        Rule::READS => RBACTypeAccess::ReadTypes(labels),
-        Rule::WRITES => RBACTypeAccess::WriteTypes(labels),
+        Rule::READS => RBACAccess::Read(targets),
+        Rule::WRITES => RBACAccess::Write(targets),
         _ => unreachable!("{}", TypeQLError::IllegalGrammar { input: keyword.as_str().to_owned() }),
+    }
+}
+
+fn visit_rbac_access_target(node: Node<'_>) -> RBACAccessTarget {
+    debug_assert_eq!(node.as_rule(), Rule::rbac_access_target);
+    match node.as_rule() {
+        Rule::label => RBACAccessTarget::Label(visit_label(node)),
+        Rule::label_scoped => RBACAccessTarget::ScopedLabel(visit_label_scoped(node)),
+        _ => unreachable!("{}", TypeQLError::IllegalGrammar { input: node.as_str().to_owned() }),
     }
 }

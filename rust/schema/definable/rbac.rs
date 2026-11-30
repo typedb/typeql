@@ -7,6 +7,7 @@
 use std::fmt;
 
 use crate::{
+    Identifier, ScopedLabel,
     common::{Span, Spanned, token},
     pretty::{Pretty, indent},
     type_::Label,
@@ -16,13 +17,13 @@ use crate::{
 pub struct RBAC {
     pub span: Option<Span>,
     pub kind: Option<()>,
-    pub label: Label,
-    pub type_access: Vec<RBACTypeAccess>,
+    pub identifier: Identifier,
+    pub type_access: Vec<RBACAccess>,
 }
 
 impl RBAC {
-    pub fn new(span: Option<Span>, kind: Option<()>, label: Label, type_access: Vec<RBACTypeAccess>) -> Self {
-        Self { span, kind, label, type_access }
+    pub fn new(span: Option<Span>, kind: Option<()>, identifier: Identifier, type_access: Vec<RBACAccess>) -> Self {
+        Self { span, kind, identifier, type_access }
     }
 }
 
@@ -34,7 +35,7 @@ impl Spanned for RBAC {
 
 impl Pretty for RBAC {
     fn fmt(&self, indent_level: usize, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} {}", token::Keyword::Rbac, self.label)?;
+        write!(f, "{} {}", token::Keyword::Rbac, self.identifier)?;
         for access in &self.type_access {
             write!(f, ",")?;
             writeln!(f)?;
@@ -47,7 +48,7 @@ impl Pretty for RBAC {
 
 impl fmt::Display for RBAC {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} {}", token::Keyword::Rbac, self.label)?;
+        write!(f, "{} {}", token::Keyword::Rbac, self.identifier)?;
         for access in &self.type_access {
             write!(f, ", {}", access)?;
         }
@@ -56,22 +57,37 @@ impl fmt::Display for RBAC {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum RBACTypeAccess {
-    ReadTypes(Vec<Label>),
-    WriteTypes(Vec<Label>),
+pub enum RBACAccess {
+    Read(Vec<RBACAccessTarget>),
+    Write(Vec<RBACAccessTarget>),
 }
 
-impl fmt::Display for RBACTypeAccess {
+impl fmt::Display for RBACAccess {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let (access, labels) = match self {
-            Self::ReadTypes(labels) => (token::Keyword::Reads, labels),
-            Self::WriteTypes(labels) => (token::Keyword::Writes, labels),
+        let (access, targets) = match self {
+            Self::Read(labels) => (token::Keyword::Reads, labels),
+            Self::Write(labels) => (token::Keyword::Writes, labels),
         };
 
-        write!(f, "{} {{ {}", access, labels[0])?;
-        for label in &labels[1..] {
-            write!(f, ", {}", label)?;
+        write!(f, "{} {{ {}", access, targets[0])?;
+        for target in &targets[1..] {
+            write!(f, ", {}", target)?;
         }
         write!(f, " }}")
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RBACAccessTarget {
+    Label(Label),
+    ScopedLabel(ScopedLabel),
+}
+
+impl fmt::Display for RBACAccessTarget {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            RBACAccessTarget::Label(label) => fmt::Display::fmt(label, f),
+            RBACAccessTarget::ScopedLabel(scoped_label) => fmt::Display::fmt(scoped_label, f),
+        }
     }
 }

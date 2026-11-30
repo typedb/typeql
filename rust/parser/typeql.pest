@@ -301,12 +301,12 @@ undefine_struct = { STRUCT ~ identifier }
 RBAC = @{ "rbac" ~ WB }
 READS = @{ "reads"  ~ WB }
 WRITES = @{ "writes"  ~ WB }
-definition_rbac = { RBAC? ~ label ~ COMMA? ~ rbac_access ~ ( COMMA ~ rbac_access )* ~ COMMA? }
+definition_rbac = { RBAC? ~ identifier ~ COMMA? ~ rbac_access ~ ( COMMA ~ rbac_access )* ~ COMMA? }
+undefine_rbac = { RBAC ~ identifier }
+undefine_rbac_from = { rbac_access ~ FROM ~ identifier }
 
-rbac_access = { (READS | WRITES) ~ CURLY_OPEN ~ label ~ ( COMMA ~ label )* ~ COMMA? ~ CURLY_CLOSE }
-
-undefine_rbac = { RBAC ~ label }
-undefine_rbac_from = { rbac_access ~ FROM ~ label }
+rbac_access = { (READS | WRITES) ~ CURLY_OPEN ~ rbac_access_target ~ ( COMMA ~ rbac_access_target )* ~ COMMA? ~ CURLY_CLOSE }
+rbac_access_target = { (label | label_scoped) }
 
 // TYPE, LABEL AND IDENTIFIER CONSTRUCTS =======================================
 
