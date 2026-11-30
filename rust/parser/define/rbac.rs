@@ -39,9 +39,10 @@ pub(in crate::parser) fn visit_rbac_access(node: Node<'_>) -> RBACAccess {
 fn visit_rbac_access_target(node: Node<'_>) -> RBACAccessTarget {
     debug_assert_eq!(node.as_rule(), Rule::rbac_access_target);
     let span = node.span();
-    match node.as_rule() {
-        Rule::label => RBACAccessTarget::Label { label: visit_label(node), span },
-        Rule::label_scoped => RBACAccessTarget::ScopedLabel { label: visit_label_scoped(node), span },
-        _ => unreachable!("{}", TypeQLError::IllegalGrammar { input: node.as_str().to_owned() }),
+    let child = node.into_child();
+    match child.as_rule() {
+        Rule::label => RBACAccessTarget::Label { label: visit_label(child), span },
+        Rule::label_scoped => RBACAccessTarget::ScopedLabel { label: visit_label_scoped(child), span },
+        _ => unreachable!("{}", TypeQLError::IllegalGrammar { input: child.as_str().to_owned() }),
     }
 }
