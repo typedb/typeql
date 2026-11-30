@@ -79,15 +79,15 @@ impl fmt::Display for RBACAccess {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RBACAccessTarget {
-    Label(Label),
-    ScopedLabel(ScopedLabel),
+    Label { label: Label, span: Option<Span> },
+    ScopedLabel { label: ScopedLabel, span: Option<Span> },
 }
 
 impl fmt::Display for RBACAccessTarget {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            RBACAccessTarget::Label(label) => fmt::Display::fmt(label, f),
-            RBACAccessTarget::ScopedLabel(scoped_label) => fmt::Display::fmt(scoped_label, f),
+            RBACAccessTarget::Label { label, span: _ } => fmt::Display::fmt(label, f),
+            RBACAccessTarget::ScopedLabel { label, span: _ } => fmt::Display::fmt(label, f),
         }
     }
 }
