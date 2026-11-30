@@ -83,6 +83,15 @@ pub enum RBACAccessTarget {
     ScopedLabel { label: ScopedLabel, span: Option<Span> },
 }
 
+impl Spanned for RBACAccessTarget {
+    fn span(&self) -> Option<Span> {
+        match self {
+            RBACAccessTarget::Label { span, .. } => span.clone(),
+            RBACAccessTarget::ScopedLabel { span, .. } => span.clone(),
+        }
+    }
+}
+
 impl fmt::Display for RBACAccessTarget {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
