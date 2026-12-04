@@ -1,6 +1,6 @@
 [![TypeQL](https://github.com/typedb/.github/raw/master/profile/banner.png)](https://typedb.com/docs/typeql/2.x/overview)
 
-[![Factory](https://factory.vaticle.com/api/status/typedb/typeql/badge.svg)](https://factory.vaticle.com/typedb/typeql)
+[![Build](https://github.com/typedb/typeql/actions/workflows/build.yml/badge.svg)](https://github.com/typedb/typeql/actions/workflows/build.yml)
 [![GitHub release](https://img.shields.io/github/release/typedb/typeql.svg)](https://github.com/typedb/typeql/releases/latest)
 [![Discord](https://img.shields.io/discord/665254494820368395?color=7389D8&label=chat&logo=discord&logoColor=ffffff)](https://typedb.com/discord)
 [![Hosted By: Cloudsmith](https://img.shields.io/badge/OSS%20hosting%20by-cloudsmith-blue?logo=cloudsmith&style=flat)](https://cloudsmith.com)

@@ -1,0 +1,76 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+name: Build
+
+# Runs on every push and PR
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BAZEL_GENERATOR_URL: https://repo.typedb.com/public/public-tools/raw/versions/0.0.0/cargo-bazel-linux-x86_64
+
+jobs:
+  build:
+    name: Build & checkstyle
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: typedb/typedb-dependencies/.github/actions/setup-bazel@master
+        with:
+          cache-credential: ${{ secrets.BAZEL_CACHE_CREDENTIAL_JSON }}
+      - name: Build everything
+        run: bazel build //...
+      - name: Checkstyle coverage
+        run: bazel run @typedb_dependencies//tool/checkstyle:test-coverage
+      - name: Checkstyle
+        run: bazel test $(bazel query 'kind(checkstyle_test, //...)') --test_output=errors
+      - name: Rustfmt
+        run: bazel test $(bazel query 'kind(rustfmt_test, //...)') --@rules_rust//:rustfmt.toml=//rust:rustfmt_config
+
+  test-rust-unit:
+    name: Rust unit tests
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: typedb/typedb-dependencies/.github/actions/setup-bazel@master
+        with:
+          cache-credential: ${{ secrets.BAZEL_CACHE_CREDENTIAL_JSON }}
+      - run: bazel test //rust:typeql_unit_tests --test_output=errors
+
+  test-rust-behaviour:
+    name: Rust behaviour tests
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: typedb/typedb-dependencies/.github/actions/setup-bazel@master
+        with:
+          cache-credential: ${{ secrets.BAZEL_CACHE_CREDENTIAL_JSON }}
+      - run: bazel test //rust/tests/behaviour:test_behaviour --test_output=errors
+
+  deploy-crate-snapshot:
+    name: Deploy crate snapshot
+    runs-on: ubuntu-22.04
+    needs: [build, test-rust-unit]
+    if: >-
+      github.repository_owner == 'typedb' &&
+      (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: typedb/typedb-dependencies/.github/actions/setup-bazel@master
+        with:
+          cache-credential: ${{ secrets.BAZEL_CACHE_CREDENTIAL_JSON }}
+      - name: Deploy crate snapshot
+        env:
+          DEPLOY_CRATE_TOKEN: ${{ secrets.REPO_TYPEDB_CRATES_TOKEN }}
+        run: bazel run --define version=$(git rev-parse HEAD) //rust:deploy_crate -- snapshot

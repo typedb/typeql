@@ -78,21 +78,21 @@ bazel_dep(name = "typedb_bazel_distribution", version = "0.0.0")
 git_override(
     module_name = "typedb_bazel_distribution",
     remote = "https://github.com/typedb/bazel-distribution",
-    commit = "890d556f60f6ae496fcfc1b7be4bc8c2b7a47082",
+    commit = "2c4ca1ecc120833323e9323b130ae4c647f8468f",
 )
 
 bazel_dep(name = "typedb_dependencies", version = "0.0.0")
 git_override(
     module_name = "typedb_dependencies",
     remote = "https://github.com/typedb/dependencies",
-    commit = "5655182f0d6ac9e7b1a6e767df7f48c511692ce2",
+    commit = "8e7827c7c0c10b557bb74485cba93eae635621e5",
 )
 
 bazel_dep(name = "typedb_behaviour", version = "0.0.0")
 git_override(
     module_name = "typedb_behaviour",
     remote = "https://github.com/typedb/typedb-behaviour",
-    commit = "6cb99621b617372d758fa49652517926183bd90b",
+    commit = "77dc3d274abb02236b504e63a01f921e408361e2",
 )
 
 # workspace_refs for rust sync

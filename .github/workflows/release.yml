@@ -1,0 +1,63 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+name: Release
+
+# Releases the version in ./VERSION from master; bump VERSION and RELEASE_NOTES_LATEST.md first
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BAZEL_GENERATOR_URL: https://repo.typedb.com/public/public-tools/raw/versions/0.0.0/cargo-bazel-linux-x86_64
+
+jobs:
+  validate-release-notes:
+    name: Validate release notes
+    runs-on: ubuntu-22.04
+    if: github.repository_owner == 'typedb' && github.ref == 'refs/heads/master'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: typedb/typedb-dependencies/.github/actions/setup-bazel@master
+        with:
+          cache-credential: ${{ secrets.BAZEL_CACHE_CREDENTIAL_JSON }}
+      - name: Validate release notes
+        env:
+          NOTES_VALIDATE_TOKEN: ${{ secrets.REPO_GITHUB_TOKEN }}
+        run: >-
+          bazel run @typedb_dependencies//tool/release/notes:validate --
+          ${{ github.repository_owner }} ${{ github.event.repository.name }} ./RELEASE_NOTES_LATEST.md
+
+  deploy-github:
+    name: Deploy GitHub release
+    runs-on: ubuntu-22.04
+    needs: validate-release-notes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: typedb/typedb-dependencies/.github/actions/setup-bazel@master
+        with:
+          cache-credential: ${{ secrets.BAZEL_CACHE_CREDENTIAL_JSON }}
+      - name: Deploy GitHub release
+        env:
+          DEPLOY_GITHUB_TOKEN: ${{ secrets.REPO_GITHUB_TOKEN }}
+        run: bazel run --define version=$(cat VERSION) //:deploy-github -- ${{ github.sha }}
+
+  deploy-crate-release:
+    name: Deploy crate release
+    runs-on: ubuntu-22.04
+    needs: deploy-github
+    steps:
+      - uses: actions/checkout@v4
+      - uses: typedb/typedb-dependencies/.github/actions/setup-bazel@master
+        with:
+          cache-credential: ${{ secrets.BAZEL_CACHE_CREDENTIAL_JSON }}
+      - name: Deploy crate release
+        env:
+          DEPLOY_CRATE_TOKEN: ${{ secrets.REPO_CRATES_TOKEN }}
+        run: bazel run --define version=$(cat VERSION) //rust:deploy_crate -- release
