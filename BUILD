@@ -28,7 +28,8 @@ checkstyle_test(
     include = [
         ".bazelrc",
         ".gitignore",
-        ".factory/automation.yml",
+        ".github/workflows/build.yml",
+        ".github/workflows/release.yml",
         "BUILD",
         "MODULE.bazel",
         "WORKSPACE",
