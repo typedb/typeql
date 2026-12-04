@@ -35,12 +35,12 @@
 		[workspace.dependencies.pest]
 			default-features = false
 			features = ["default", "memchr", "std"]
-			version = "2.9.2"
+			version = "2.9.6"
 
 		[workspace.dependencies.pest_derive]
 			default-features = false
 			features = ["default", "std"]
-			version = "2.9.2"
+			version = "2.9.6"
 
 		[workspace.dependencies.pprof]
 			default-features = false
@@ -60,7 +60,7 @@
 		[workspace.dependencies.regex]
 			default-features = false
 			features = ["default", "perf", "perf-backtrack", "perf-cache", "perf-dfa", "perf-inline", "perf-literal", "perf-onepass", "std", "unicode", "unicode-age", "unicode-bool", "unicode-case", "unicode-gencat", "unicode-perl", "unicode-script", "unicode-segment"]
-			version = "1.13.1"
+			version = "1.13.2"
 
 		[workspace.dependencies.steps]
 			default-features = false
@@ -75,7 +75,7 @@
 		[workspace.dependencies.tokio]
 			default-features = false
 			features = ["bytes", "default", "fs", "io-std", "io-util", "libc", "macros", "mio", "net", "rt", "rt-multi-thread", "signal", "signal-hook-registry", "socket2", "sync", "test-util", "time", "tokio-macros"]
-			version = "1.53.2"
+			version = "1.54.1"
 
 		[workspace.dependencies.typeql]
 			default-features = false
